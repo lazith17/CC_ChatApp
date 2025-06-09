@@ -1,0 +1,100 @@
+﻿@model Web.Models.ChatViewModel
+
+@{
+    ViewData["Title"] = "Customer Support Chat";
+}
+
+<div class="chat-container">
+    <div class="chat-header">
+        <h2>Customer Support Chat</h2>
+        <div class="chat-status">Status: <span id="chatStatus">@Model.Status</span></div>
+        @if (!string.IsNullOrEmpty(Model.AssignedAgent))
+        {
+            <div class="agent-info">Assisted by: <span id="assignedAgent">@Model.AssignedAgent</span></div>
+        }
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        @foreach (var message in Model.Messages)
+        {
+            <div class="message @(message.IsUser ? "user-message" : "agent-message")">
+                <div class="message-text">@message.Text</div>
+                <div class="message-time">@message.Timestamp.ToString("HH:mm")</div>
+            </div>
+        }
+    </div>
+
+  @*   <div class="chat-input">
+        <input type="text" id="messageInput" placeholder="Type your message..." />
+        <button id="sendButton" class="btn btn-primary">Send</button>
+    </div> *@
+    <div class="chat-input">
+        <input type="text" id="messageInput" placeholder="Type your message..." class="form-control" />
+        <button id="sendButton" class="btn btn-primary">Send</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Enable input field immediately
+            $('#messageInput').prop('disabled', false);
+
+            // Initialize chat
+            initializeChat('@Model.SessionId');
+
+            function initializeChat(sessionId) {
+                console.log('Chat initialized with session:', sessionId);
+
+                // Message sending function
+                function sendMessage() {
+                    const message = $('#messageInput').val().trim();
+                    if (message) {
+                        // Disable input while sending
+                        $('#messageInput').prop('disabled', true);
+                        $('#sendButton').prop('disabled', true);
+
+                        $.post('@Url.Action("SendMessage", "Chat")', {
+                            sessionId: sessionId,
+                            message: message
+                        }, function(data) {
+                            $('#chatMessages').html(data);
+                            $('#messageInput').val('').prop('disabled', false).focus();
+                            $('#sendButton').prop('disabled', false);
+                            scrollToBottom();
+                        }).fail(function() {
+                            console.error('Message send failed');
+                            $('#messageInput').prop('disabled', false);
+                            $('#sendButton').prop('disabled', false);
+                        });
+                    }
+                }
+
+                // Set up event handlers
+                $('#sendButton').click(sendMessage);
+                $('#messageInput').keypress(function(e) {
+                    if (e.which === 13) { // Enter key
+                        sendMessage();
+                    }
+                });
+
+                // Focus input field when chat loads
+                $('#messageInput').focus();
+
+                // Set up polling
+                setInterval(function() {
+                    $.post('@Url.Action("PollSession", "Chat")', {
+                        sessionId: sessionId
+                    }).fail(function() {
+                        console.error('Polling failed');
+                    });
+                }, 1000);
+
+                function scrollToBottom() {
+                    const chatMessages = document.getElementById('chatMessages');
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+            }
+        });
+    </script>
+}

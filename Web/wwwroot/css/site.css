@@ -1,0 +1,70 @@
+.chat-container {
+    max-width: 800px;
+    margin: 0 auto;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    background-color: #f9f9f9;
+}
+
+.chat-header {
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.chat-status, .agent-info {
+    font-size: 0.9em;
+    color: #666;
+}
+
+.chat-messages {
+    height: 400px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+    padding: 10px;
+    background-color: white;
+    border-radius: 4px;
+}
+
+.message {
+    padding: 8px 12px;
+    margin: 8px 0;
+    border-radius: 4px;
+    max-width: 70%;
+}
+
+.user-message {
+    background-color: #d4edff;
+    margin-left: auto;
+}
+
+.agent-message {
+    background-color: #f1f1f1;
+    margin-right: auto;
+}
+
+.message-text {
+    word-wrap: break-word;
+}
+
+.message-time {
+    font-size: 0.7em;
+    color: #999;
+    text-align: right;
+}
+
+.chat-input input {
+    flex-grow: 1;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: white; /* Ensure background isn't hidden */
+    color: #333; /* Ensure text is visible */
+}
+
+    /* Remove any problematic disabled state styles */
+    .chat-input input:disabled {
+        opacity: 1; /* Keep fully visible when disabled */
+        background-color: white;
+    }
